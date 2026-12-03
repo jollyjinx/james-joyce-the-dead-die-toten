@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
-from weasyprint import HTML
+from weasyprint import CSS as PrintStylesheet, HTML
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITIONS = ROOT / "editions"
@@ -76,6 +76,75 @@ def aligned(rows, languages, *, story=False, glossary_links=None):
     return "\n".join(sections)
 
 
+def annotate_story(texts, notes):
+    primary = next(iter(texts))
+    paragraphs = texts[primary].copy()
+    for number, note in enumerate(notes, 1):
+        index = note["paragraph"] - 1
+        anchor = note["anchors"][primary]
+        if index < 0 or index >= len(paragraphs) or paragraphs[index].count(anchor) != 1:
+            raise ValueError(f"{primary}: ambiguous or missing note anchor {anchor!r}")
+        paragraphs[index] = paragraphs[index].replace(anchor, f"{anchor}@@note-{number}@@")
+    return {**texts, primary: paragraphs}
+
+
+def render_notes(body, notes, languages, output):
+    entries = []
+    for number, note in enumerate(notes, 1):
+        marker = f"@@note-{number}@@"
+        if body.count(marker) != 1:
+            raise ValueError(f"Expected one reference for historical note {number}")
+        url = html.escape(note["url"], quote=True)
+        label = html.escape(note["source"])
+        source = f'<a href="{url}">{label}</a>'
+        parts = [f'<span lang="{lang}">{html.escape(note[lang])}</span>' for lang in languages]
+        explanation = "<br/>".join(parts) + " " + source
+        if output == "markdown":
+            call = f"[^{number}]"
+            paragraphs = " ".join(note[lang] for lang in languages)
+            entries.append(f"[^{number}]: {paragraphs} [{note['source']}]({note['url']})")
+        elif output == "pdf":
+            call = (f'<span id="print-ref-{number}"><span class="print-note">'
+                    f'<span id="print-note-{number}">{explanation}</span></span></span>')
+        else:
+            call = (f'<a id="ref-{number}" href="#note-{number}" role="doc-noteref" '
+                    f'epub:type="noteref"><sup>{number}</sup></a>')
+            back = f' <a href="#ref-{number}" role="doc-backlink">↩</a>' if output == "html" else ""
+            prefix = f"{number}. " if output == "html" else ""
+            entries.append(f'<aside id="note-{number}" epub:type="footnote" role="doc-footnote">'
+                           f'<p>{prefix}{explanation}{back}</p></aside>')
+        body = body.replace(marker, call)
+    if output == "markdown":
+        return body + "\n\n" + "\n\n".join(entries) + "\n"
+    section = "".join(entries)
+    if output == "html":
+        heading = " / ".join("Anmerkungen" if lang == "de" else "Notes" for lang in languages)
+        section = f'<section class="historical-notes"><h2>{heading}</h2>{section}</section>'
+    return body.replace("<footer>", section + "<footer>", 1)
+
+
+def write_print_book(markup, path, notes):
+    # A following paragraph's widow/orphan rules can displace an earlier footnote.
+    # Retry only the affected paragraphs, in reading order, when this happens.
+    book = HTML(string=markup)
+    rules = []
+    for _ in range(len(notes) + 1):
+        document = book.render(stylesheets=[PrintStylesheet(string="\n".join(rules))])
+        pages = {anchor: page_no for page_no, page in enumerate(document.pages)
+                 for anchor in page.anchors}
+        for number, note in enumerate(notes, 1):
+            if pages[f"print-ref-{number}"] != pages[f"print-note-{number}"]:
+                rule = f'#p{note["paragraph"]:03} {{ break-before: page; }}'
+                if rule in rules:
+                    raise ValueError(f"Unable to keep footnote {number} with its reference in {path.name}")
+                rules.append(rule)
+                break
+        else:
+            document.write_pdf(path)
+            return
+    raise ValueError(f"Could not paginate footnotes in {path.name}")
+
+
 def data_png(data):
     return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
@@ -130,6 +199,8 @@ def validate(texts):
 def build(book, version):
     texts = {t: blocks(EDITIONS / t / "story.md") for t in book.texts}
     validate(texts)
+    notes = json.loads((ROOT / "shared/historical-notes.json").read_text(encoding="utf-8"))
+    texts = annotate_story(texts, notes)
     langs = [LANG[t] for t in book.texts]
     titles = [TITLE[l] for l in langs]
     title = " / ".join(titles)
@@ -168,17 +239,17 @@ def build(book, version):
     if glossary:
         manuscript.extend(["## " + ("Glossar" if de else "Glossary"), *glossary])
     manuscript.append(f"[Wikisource · Dubliners (1917)]({SOURCE})")
-    out(".md").write_text("\n\n".join(manuscript) + "\n", encoding="utf-8")
+    out(".md").write_text(render_notes("\n\n".join(manuscript), notes, langs, "markdown"), encoding="utf-8")
     cover_tag = f'<img class="cover" alt="{title}" src="{data_png(cover.read_bytes())}"/>'
     def document(content):
-        return f'<!doctype html><html lang="{langs[0]}"><head><meta charset="utf-8"><title>{title}</title><meta name="author" content="James Joyce"><meta name="version" content="{version}"><style>{CSS.read_text()}{PRINT_CSS.read_text()}</style></head><body>{content}</body></html>'
-    page = document(cover_tag + body)
+        return f'<!doctype html><html lang="{langs[0]}" xmlns:epub="http://www.idpf.org/2007/ops"><head><meta charset="utf-8"><title>{title}</title><meta name="author" content="James Joyce"><meta name="version" content="{version}"><style>{CSS.read_text()}{PRINT_CSS.read_text()}</style></head><body>{content}</body></html>'
+    page = document(cover_tag + render_notes(body, notes, langs, "html"))
     out(".html").write_text(page, encoding="utf-8")
-    HTML(string=page).write_pdf(out(".pdf"))
-    subprocess.run(["pandoc", "-f", "html", "-t", "epub3", "--epub-cover-image", str(cover),
+    write_print_book(document(cover_tag + render_notes(body, notes, langs, "pdf")), out(".pdf"), notes)
+    subprocess.run(["pandoc", "-f", "html+epub_html_exts", "-t", "epub3", "--epub-cover-image", str(cover),
                     "--css", str(CSS), "-M", "title=" + title, "-M", "author=James Joyce",
                     "-M", "version=" + version, "-M", "lang=" + langs[0], "-M", "subtitle=" + book.label, "--epub-title-page=false",
-                    "-o", str(out(".epub"))], input=document(body), text=True, check=True)
+                    "-o", str(out(".epub"))], input=document(render_notes(body, notes, langs, "epub")), text=True, check=True)
     with ZipFile(out(".zip"), "w", ZIP_DEFLATED) as bundle:
         for path in (cover, out(".pdf"), out(".html"), out(".epub")):
             bundle.write(path, path.name)

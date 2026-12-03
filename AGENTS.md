@@ -10,3 +10,5 @@ The edition-specific introductions and glossaries are next to the easy reading v
 Each edition directory has an `edition.json` giving its build target, language sources in reading order, subtitle and filename. After proofreading all changes, record the paragraph fingerprints with `python tools/verify_editions.py --record`. The two scene separators are blocks 98 and 270 (one-based). Run `python tools/verify_editions.py --built` after rebuilding to check the actual EPUB and HTML text in order.
 
 For a release, tag the committed source with the output of `git show -s --format=%cd --date=format:%Y.%m.%d.%H%M%S HEAD`. Build at that commit with the default version and publish the same tag and artifacts on both hosts.
+
+Historical footnotes live in `shared/historical-notes.json` in reading order. Give each note a one-based paragraph number, one exact Markdown anchor per maintained text, concise English and German explanations, and a source link. The builder marks the first language in a pair and prints both explanations in reading order. Verify with `tools/verify_editions.py --built`.

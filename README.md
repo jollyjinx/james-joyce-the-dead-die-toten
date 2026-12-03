@@ -19,6 +19,12 @@ EPUB is for e-readers, PDF for print, and HTML for reading offline in a browser.
 
 [Gitmaster downloads / Downloads auf Gitmaster](https://gitmaster.jinx.eu/jnxpublic/James-Joyce-The-Dead-Die-Toten/releases) · [GitHub downloads / Downloads auf GitHub](https://github.com/jollyjinx/james-joyce-the-dead-die-toten/releases/latest)
 
+## Historical footnotes / Historische Fußnoten
+
+Eight numbered notes explain references a Dublin reader might have recognised, from the politics of the *Daily Express* to the tune Aunt Julia sings. Follow a number in EPUB or HTML, or look at the foot of the page in PDF. Each note links to its source. In the bilingual books, one number opens the explanation in both languages.
+
+Acht nummerierte Anmerkungen erläutern Anspielungen, die dem damaligen Dubliner Publikum vertraut sein konnten, von der politischen Haltung des *Daily Express* bis zur Melodie, die Tante Julia singt. Im EPUB und im HTML führt die Zahl zur Anmerkung, im PDF steht sie am Fuß der Seite. Jede Anmerkung enthält einen Quellenlink. In den zweisprachigen Büchern führt eine gemeinsame Ziffer zum Text in beiden Sprachen.
+
 ## Text and artwork / Text und Gestaltung
 
 *Dubliners* first appeared in 1914. The English text here follows the scan-backed 1917 printing, pp. 224–288. The transcription retains the original dialogue, italics, song lines and two scene breaks. Page numbers, book running matter and the closing printer’s “the end” have been omitted. [Wikisource revision 14966104](https://en.wikisource.org/w/index.php?oldid=14966104) · [Source scan](https://en.wikisource.org/wiki/Index:1917_Dubliners_by_James_Joyce.djvu)

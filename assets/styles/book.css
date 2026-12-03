@@ -13,3 +13,6 @@ p { orphans: 2; widows: 2; }
 .download img { width: 7em; display: block; margin: .7em auto; }
 a { color: #305970; }
 .note { margin: -.55em 0 1.2em; font-size: .78em; }
+.historical-notes { margin-top: 2em; }
+.historical-notes aside { font-size: .92em; }
+a[role="doc-noteref"] { text-decoration: none; }

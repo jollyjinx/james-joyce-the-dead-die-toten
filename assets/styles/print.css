@@ -6,3 +6,7 @@
  h2 { break-after: avoid; }
  .story-heading, .back-heading { break-before: page; }
 }
+@page { @footnote { border-top: 0.5pt solid #92816b; margin-top: 2mm; padding-top: 1.5mm; } }
+.print-note { float: footnote; footnote-policy: line; font-size: 8.5pt; line-height: 1.22; }
+.print-note::footnote-call { vertical-align: super; font-size: .72em; }
+.print-note::footnote-marker { font-weight: bold; }
