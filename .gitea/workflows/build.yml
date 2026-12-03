@@ -1,0 +1,20 @@
+name: Build reading editions
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  books:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install book builders
+        run: |
+          apt-get update
+          apt-get install -y fonts-dejavu-core python3-venv libpango-1.0-0 libpangoft2-1.0-0
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt pypandoc_binary
+          ln -s "$(.venv/bin/python -c 'import pypandoc; print(pypandoc.get_pandoc_path())')" .venv/bin/pandoc
+      - run: PATH="$PWD/.venv/bin:$PATH" .venv/bin/python tools/build_book.py all
+      - run: .venv/bin/python tools/verify_editions.py --built
+      - uses: actions/upload-artifact@v3
+        with:
+          name: the-dead-reading-editions
+          path: dist/

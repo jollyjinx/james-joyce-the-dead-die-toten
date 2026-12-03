@@ -1,0 +1,9 @@
+{
+  "target": "english-german",
+  "texts": [
+    "english",
+    "modern-german"
+  ],
+  "label": "English · German",
+  "filename": "The-Dead-English-German"
+}

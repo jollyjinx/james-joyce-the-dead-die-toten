@@ -1,0 +1,7 @@
+# Dublin binding
+
+The six covers share one 1024 × 1536 unlettered image generated for this edition with OpenAI ImageGen. The Austen project’s gilt binding supplied the layout reference. The Joyce design shows winter on the Dublin quays, bare hawthorn, gaslight and snow. The build sets the author, titles, reading edition and version for each cover.
+
+## Art direction supplied to ImageGen
+
+Create original front-cover binding artwork for James Joyce's The Dead. The supplied Austen cover is a style and typography-layout reference only. Portrait 2:3 edge-to-edge flat book front, finely engraved antique Edwardian gilt-stamped navy bookcloth, symmetrical intricate ornamental corners and double keyline, restrained warm gilt, silver-blue snow and soft teal. A prominent entirely blank dark navy vertical oval cartouche from roughly 22% to 78% width and 14% to 62% of height, rimmed with delicate gilt beading. Keep the ENTIRE inside of the oval clear and dark for separately typeset title, edition, author and small version line. Around the oval use frost, bare intertwining hawthorn branches and delicate snow crystals. In the lower quarter, an engraved snowy Dublin quay at night with dark Georgian houses, parapet and two softly glowing Edwardian gas lamps reflected in the Liffey, an echo of the story. Refined hand-engraved 1914 bookbinding mood, tight ornamental linework and organic interlacing. No peacocks. No lettering, initials, numbers, watermark, shadows or mockup perspective.

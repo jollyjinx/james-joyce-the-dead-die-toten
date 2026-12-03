@@ -1,0 +1,4 @@
+Pillow>=10
+qrcode>=7.4
+WeasyPrint>=65
+lxml>=5

@@ -1,0 +1,15 @@
+body { max-width: 39em; margin: auto; padding: 1.5em; color: #172936; background: #fffdfa; font: 1.15em/1.58 Georgia, serif; }
+h1, h2 { font-weight: normal; line-height: 1.15; }
+h1 { font-size: 2.5em; }
+h2 { margin-top: 1.8em; }
+.cover { display: block; width: min(100%, 28em); margin: 0 auto; }
+.byline { letter-spacing: .12em; font-size: .85em; }
+p { orphans: 2; widows: 2; }
+.pair { break-inside: avoid; margin: 1.3em 0; }
+.pair p { margin: .4em 0; }
+.pair p + p { padding-left: .9em; border-left: 2px solid #b09560; color: #344755; }
+.break { text-align: center; margin: 2em; }
+.download { text-align: center; font-size: .85em; }
+.download img { width: 7em; display: block; margin: .7em auto; }
+a { color: #305970; }
+.note { margin: -.55em 0 1.2em; font-size: .78em; }

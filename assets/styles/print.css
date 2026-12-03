@@ -1,0 +1,8 @@
+@page { size: 140mm 210mm; margin: 16mm 15mm 18mm; @bottom-center { content: counter(page); font: 9pt serif; color: #555; } }
+@page cover { size: 140mm 210mm; margin: 0; @bottom-center { content: none; } }
+@media print {
+ body { margin: 0; padding: 0; max-width: none; font-size: 10.6pt; line-height: 1.42; background: white; }
+ .cover { page: cover; width: 140mm; height: 210mm; break-after: page; margin: 0; }
+ h2 { break-after: avoid; }
+ .story-heading, .back-heading { break-before: page; }
+}
