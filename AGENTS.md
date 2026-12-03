@@ -8,3 +8,5 @@ The six reading editions share one text of Joyce’s short story. The four maint
 The edition-specific introductions and glossaries are next to the easy reading versions. The other introductions are paired under `shared/introductions/`. The unlettered cover is in `assets/covers/`. The builder adds all lettering and packages each edition in `dist/`. See README.md for dependencies, verification and commands. Gitmaster is primary. Local remote `all` pushes to both public hosts.
 
 Each edition directory has an `edition.json` giving its build target, language sources in reading order, subtitle and filename. After proofreading all changes, record the paragraph fingerprints with `python tools/verify_editions.py --record`. The two scene separators are blocks 98 and 270 (one-based). Run `python tools/verify_editions.py --built` after rebuilding to check the actual EPUB and HTML text in order.
+
+For a release, tag the committed source with the output of `git show -s --format=%cd --date=format:%Y.%m.%d.%H%M%S HEAD`. Build at that commit with the default version and publish the same tag and artifacts on both hosts.

@@ -4,10 +4,11 @@ import base64
 import html
 import io
 import json
+import os
 import re
 import subprocess
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -79,6 +80,19 @@ def data_png(data):
     return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
 
+def resolve_book_version(explicit_version=None):
+    version = explicit_version or os.environ.get("BOOK_VERSION")
+    if version is None:
+        version = subprocess.check_output(
+            ["git", "show", "-s", "--format=%cd", "--date=format:%Y.%m.%d.%H%M%S", "HEAD"],
+            cwd=ROOT, text=True,
+        ).strip()
+    if not re.fullmatch(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{6}", version):
+        raise ValueError("Book version must use YYYY.MM.DD.HHMMSS")
+    datetime.strptime(version, "%Y.%m.%d.%H%M%S")
+    return version
+
+
 def make_cover(out, titles, label, version):
     with Image.open(ART) as original:
         cover = original.convert("RGB")
@@ -97,7 +111,7 @@ def make_cover(out, titles, label, version):
         line(title.upper(), 470 + (n - (len(titles) - 1) / 2) * 92, 82, 504)
     draw.line((435, 601, 589, 601), fill="#a77c43", width=2)
     line(label.upper(), 661, 31, 438, True)
-    line(version, 753, 18, 296)
+    line(f"VERSION {version}", 753, 18, 296)
     cover.save(out)
 
 
@@ -157,13 +171,13 @@ def build(book, version):
     out(".md").write_text("\n\n".join(manuscript) + "\n", encoding="utf-8")
     cover_tag = f'<img class="cover" alt="{title}" src="{data_png(cover.read_bytes())}"/>'
     def document(content):
-        return f'<!doctype html><html lang="{langs[0]}"><head><meta charset="utf-8"><title>{title}</title><meta name="author" content="James Joyce"><style>{CSS.read_text()}{PRINT_CSS.read_text()}</style></head><body>{content}</body></html>'
+        return f'<!doctype html><html lang="{langs[0]}"><head><meta charset="utf-8"><title>{title}</title><meta name="author" content="James Joyce"><meta name="version" content="{version}"><style>{CSS.read_text()}{PRINT_CSS.read_text()}</style></head><body>{content}</body></html>'
     page = document(cover_tag + body)
     out(".html").write_text(page, encoding="utf-8")
     HTML(string=page).write_pdf(out(".pdf"))
     subprocess.run(["pandoc", "-f", "html", "-t", "epub3", "--epub-cover-image", str(cover),
                     "--css", str(CSS), "-M", "title=" + title, "-M", "author=James Joyce",
-                    "-M", "lang=" + langs[0], "-M", "subtitle=" + book.label, "--epub-title-page=false",
+                    "-M", "version=" + version, "-M", "lang=" + langs[0], "-M", "subtitle=" + book.label, "--epub-title-page=false",
                     "-o", str(out(".epub"))], input=document(body), text=True, check=True)
     with ZipFile(out(".zip"), "w", ZIP_DEFLATED) as bundle:
         for path in (cover, out(".pdf"), out(".html"), out(".epub")):
@@ -174,12 +188,9 @@ def build(book, version):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("edition", choices=["all", *BOOKS], default="all", nargs="?")
-    parser.add_argument("--version", help="Cover version, normally the UTC commit timestamp")
+    parser.add_argument("--version", help="YYYY.MM.DD.HHMMSS; defaults to BOOK_VERSION or the commit timestamp")
     args = parser.parse_args()
-    version = args.version
-    if not version:
-        stamp = subprocess.check_output(["git", "log", "-1", "--format=%ct"], cwd=ROOT, text=True)
-        version = datetime.fromtimestamp(int(stamp), timezone.utc).strftime("%Y.%m.%d.%H%M%S")
+    version = resolve_book_version(args.version)
     DIST.mkdir(exist_ok=True)
     for book in BOOKS.values() if args.edition == "all" else [BOOKS[args.edition]]:
         build(book, version)
